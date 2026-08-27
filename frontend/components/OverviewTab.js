@@ -1,11 +1,14 @@
 // Example component - delete/replace once this module has its own real UI.
-// Only ever touches core through the coreApi prop passed down from
-// frontend/index.js's register() call - never a direct import of anything
-// under mff-core's own src/core/ tree. See docs/coreApi.md for the contract.
+// This is now the "Overview" tab inside Dashboard.js - the module's actual
+// content, as opposed to Dashboard.js itself (the tab shell) or
+// PageAccessTab.js (access-control admin UI). Only ever touches core through
+// the coreApi prop passed down from frontend/index.js's register() call -
+// never a direct import of anything under mff-core's own src/core/ tree. See
+// docs/coreApi.md for the contract.
 import React, { useEffect, useState } from 'react';
-import styles from '../styles/ExampleTab.module.css';
+import styles from '../styles/OverviewTab.module.css';
 
-function ExampleTab({ coreApi }) {
+function OverviewTab({ coreApi }) {
   const { api, useAuth, useRoles } = coreApi;
   const { userData } = useAuth();
   const { canManageUsers } = useRoles(userData);
@@ -38,4 +41,4 @@ function ExampleTab({ coreApi }) {
   );
 }
 
-export default ExampleTab;
+export default OverviewTab;

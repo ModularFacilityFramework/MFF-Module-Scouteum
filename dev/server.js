@@ -8,6 +8,20 @@ const register = require('../backend/index');
 const manifest = require('../module.manifest.json');
 
 const app = express();
+
+// The frontend harness (dev/src) and this backend harness run on different
+// ports (real core serves both from the same origin, so this doesn't exist
+// there) - without CORS headers here, every fetch from a real browser fails
+// before it even reaches a route, silently, since CORS is enforced by the
+// browser itself and never shows up testing with curl.
+app.use((req, res, next) => {
+  res.header('Access-Control-Allow-Origin', req.headers.origin || '*');
+  res.header('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
+  res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  if (req.method === 'OPTIONS') return res.sendStatus(204);
+  next();
+});
+
 app.use(express.json());
 
 const { router } = register(mockCoreApi);

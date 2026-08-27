@@ -14,7 +14,31 @@ const mariadb = require('mariadb');
 // impossible, which is also why these variables are named MODULE_DB_* and
 // not bare DB_* - never reuse core's exact names here, even by accident.
 const envPath = path.join(__dirname, '..', '..', '.env');
-const env = fs.existsSync(envPath) ? dotenv.parse(fs.readFileSync(envPath)) : {};
+
+// backend/index.js shadows coreApi.pool with this file's pool unconditionally
+// (see docs/coreApi.md) - real install or dev harness, it doesn't check which.
+// A real install always has envPath by the time this loads. The dev harness
+// never does (there's no install step - see docs/install.md), so without this
+// fallback every DB-touching route 500s under `npm run dev`, violating this
+// repo's own "must work with zero mff-core checkout present" rule. Falls back
+// to the dev harness's own dev/.env.dev (DB_* names, not MODULE_DB_*) only
+// when the real one is absent - never the other way around.
+const devEnvPath = path.join(__dirname, '..', '..', 'dev', '.env.dev');
+
+function loadEnv() {
+  if (fs.existsSync(envPath)) return dotenv.parse(fs.readFileSync(envPath));
+  if (fs.existsSync(devEnvPath)) {
+    const devEnv = dotenv.parse(fs.readFileSync(devEnvPath));
+    return {
+      MODULE_DB_HOST: devEnv.DB_HOST,
+      MODULE_DB_USER: devEnv.DB_USER,
+      MODULE_DB_PASSWORD: devEnv.DB_PASSWORD,
+      MODULE_DB_NAME: devEnv.DB_NAME
+    };
+  }
+  return {};
+}
+const env = loadEnv();
 
 module.exports = mariadb.createPool({
   host: env.MODULE_DB_HOST || '127.0.0.1',
