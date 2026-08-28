@@ -16,9 +16,9 @@ const mariadb = require('mariadb');
 const envPath = path.join(__dirname, '..', '..', '.env');
 
 // backend/index.js shadows coreApi.pool with this file's pool unconditionally
-// (see docs/MFF-Module-template_coreApi.md) - real install or dev harness, it doesn't check which.
+// (see docs/MFF-Core_module-core-api.md) - real install or dev harness, it doesn't check which.
 // A real install always has envPath by the time this loads. The dev harness
-// never does (there's no install step - see docs/MFF-Module-template_install.md), so without this
+// never does (there's no install step - see docs/MFF-Core_module-database-provisioning.md), so without this
 // fallback every DB-touching route 500s under `npm run dev`, violating this
 // repo's own "must work with zero mff-core checkout present" rule. Falls back
 // to the dev harness's own dev/.env.dev (DB_* names, not MODULE_DB_*) only
