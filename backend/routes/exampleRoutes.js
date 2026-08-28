@@ -1,7 +1,7 @@
 // Example route file - delete/replace once this module has its own real routes.
 // Everything this module needs from core comes through coreApi (passed into
 // register() in ../index.js and down to here) - never via a relative require
-// into an mff-core checkout. See docs/coreApi.md for the full contract.
+// into an mff-core checkout. See docs/MFF-Module-template_coreApi.md for the full contract.
 const express = require('express');
 
 module.exports = function buildRouter(coreApi) {

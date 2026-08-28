@@ -4,7 +4,7 @@
 // the persistent shell (registerMenuPage case) - either way core already
 // applies the outer page padding/background, so this component starts
 // directly with its own sub-tab bar, no full-page wrapper of its own. See
-// docs/module-ui-guide.md (sub-tab bar pattern) for where these style values
+// docs/MFF-Module-template_module-ui-guide.md (sub-tab bar pattern) for where these style values
 // come from - they're not invented, they match core's own Setup tab
 // (Preferences/File Upload) exactly, so this stays visually native.
 //

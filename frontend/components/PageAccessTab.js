@@ -5,7 +5,7 @@
 // calls.
 //
 // Deliberately has no fixed role list/checkboxes - coreApi exposes no
-// endpoint to enumerate the roles that exist in core (see docs/coreApi.md),
+// endpoint to enumerate the roles that exist in core (see docs/MFF-Module-template_coreApi.md),
 // so this module isn't the one that gets to decide what roles are real. An
 // admin types the exact role name (they already know it from core's own
 // Users UI) and this module just stores that string - it has no visibility

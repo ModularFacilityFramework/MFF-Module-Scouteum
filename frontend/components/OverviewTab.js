@@ -4,7 +4,7 @@
 // PageAccessTab.js (access-control admin UI). Only ever touches core through
 // the coreApi prop passed down from frontend/index.js's register() call -
 // never a direct import of anything under mff-core's own src/core/ tree. See
-// docs/coreApi.md for the contract.
+// docs/MFF-Module-template_coreApi.md for the contract.
 import React, { useEffect, useState } from 'react';
 import styles from '../styles/OverviewTab.module.css';
 

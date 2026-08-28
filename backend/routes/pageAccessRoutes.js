@@ -3,7 +3,7 @@
 // this module's own dedicated database, gated by this module's own
 // checkRole() calls. coreApi exposes no page-access system of core's own,
 // and no endpoint to enumerate the roles that exist in core either (see
-// docs/coreApi.md) - so this module has no business inventing a fixed role
+// docs/MFF-Module-template_coreApi.md) - so this module has no business inventing a fixed role
 // catalog of its own. It stores whatever role name string an admin types
 // in, verbatim - the admin already knows real role names from core's own
 // Users UI, this module just isn't the one that gets to decide the list.
