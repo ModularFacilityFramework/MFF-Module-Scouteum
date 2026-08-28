@@ -1,17 +1,13 @@
 // Manages which roles can see which of THIS module's own tabs (see
 // frontend/components/PageAccessTab.js). Entirely module-scoped: stored in
 // this module's own dedicated database, gated by this module's own
-// checkRole() calls. coreApi exposes no page-access system of core's own
-// (see docs/coreApi.md) - this doesn't reuse anything from core, it defines
-// its own small one from scratch.
+// checkRole() calls. coreApi exposes no page-access system of core's own,
+// and no endpoint to enumerate the roles that exist in core either (see
+// docs/coreApi.md) - so this module has no business inventing a fixed role
+// catalog of its own. It stores whatever role name string an admin types
+// in, verbatim - the admin already knows real role names from core's own
+// Users UI, this module just isn't the one that gets to decide the list.
 const express = require('express');
-
-// The role names this module's own checkRole() calls actually use. coreApi
-// has no endpoint to enumerate every role that exists in core, so this
-// module defines its own fixed list - keep it in sync with whatever roles
-// this module's routes gate on (see the POST /things example in
-// exampleRoutes.js, which uses 'developer'/'administrator' the same way).
-const KNOWN_ROLES = ['user', 'developer', 'administrator'];
 
 // This module's own tabs (see Dashboard.js's TABS) that can be individually
 // gated. Add an entry here for every new tab this module registers that
@@ -20,6 +16,8 @@ const KNOWN_ROLES = ['user', 'developer', 'administrator'];
 const KNOWN_PAGES = [
   { key: 'overview', label: 'Overview' }
 ];
+
+const MAX_ROLE_LENGTH = 50; // matches the role column's VARCHAR(50) in schema.sql
 
 module.exports = function buildRouter(coreApi) {
   const router = express.Router();
@@ -35,7 +33,7 @@ module.exports = function buildRouter(coreApi) {
         if (!access[row.page_key]) access[row.page_key] = [];
         access[row.page_key].push(row.role);
       }
-      res.json({ pages: KNOWN_PAGES, roles: KNOWN_ROLES, access });
+      res.json({ pages: KNOWN_PAGES, access });
     } catch (err) {
       res.status(500).json({ error: 'Failed to fetch page access', message: err.message });
     } finally {
@@ -54,8 +52,13 @@ module.exports = function buildRouter(coreApi) {
       await conn.query('DELETE FROM example_page_access');
       for (const page of KNOWN_PAGES) {
         const requestedRoles = Array.isArray(access[page.key]) ? access[page.key] : [];
+        const uniqueRoles = new Set();
         for (const role of requestedRoles) {
-          if (!KNOWN_ROLES.includes(role)) continue;
+          const trimmed = typeof role === 'string' ? role.trim() : '';
+          if (!trimmed || trimmed.length > MAX_ROLE_LENGTH) continue;
+          uniqueRoles.add(trimmed);
+        }
+        for (const role of uniqueRoles) {
           await conn.query('INSERT INTO example_page_access (page_key, role) VALUES (?, ?)', [page.key, role]);
         }
       }
