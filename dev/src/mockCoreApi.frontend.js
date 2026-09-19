@@ -1,7 +1,3 @@
-// Stand-in for the real frontend coreApi (App_frontend/src/core/App.js in a
-// real mff-core checkout), used ONLY by dev/App.dev.js so this module's
-// frontend code can be run and viewed with zero mff-core checkout present on
-// disk. Shape must match the real coreApi exactly - see docs/MFF-Core_module-core-api.md.
 import axios from 'axios';
 
 const DEV_PORT = process.env.REACT_APP_DEV_PORT || 4100;
@@ -12,17 +8,9 @@ export const apiPost = (url, data, config) => api.post(url, data, config);
 export const apiPut = (url, data, config) => api.put(url, data, config);
 export const apiDelete = (url, config) => api.delete(url, config);
 
-// Stub - the dev harness has no file storage. Returns the input unchanged so
-// components at least render without crashing; not meaningful for testing
-// actual file-serving behavior (needs a real mff-core checkout, see docs/MFF-Core_module-database-provisioning.md).
 export function buildFileUrl(pathOrFilename) { return pathOrFilename || ''; }
 export function buildPublicAssetUrl(pathOrFilename) { return pathOrFilename || ''; }
 
-// Fixed dev persona, matching the real useAuth()'s userData shape
-// (userData.user.*, userData.roles). Not a real hook internally (no
-// useState/useContext) since there's nothing to change during a dev
-// session - kept as a function named useX only to match the real coreApi's
-// call-it-from-your-component-body contract.
 const DEV_USER_DATA = {
   user: { id: 1, first_name: 'Dev', last_name: 'User', email: 'devuser@example.test' },
   roles: ['developer']
@@ -35,11 +23,6 @@ export function useAuth() {
   };
 }
 
-// Vendored copy of core's real useRoles.js - it's a pure function with no
-// React/context dependency (despite the "use" name, it's not actually a
-// hook), so this is a straight, safe-to-duplicate copy rather than a
-// simplified stand-in. Diff against mff-core's
-// App_frontend/src/core/hooks/useRoles.js occasionally.
 function normalizeRoles(userData) {
   if (!userData) return [];
   const raw = Array.isArray(userData.roles) ? userData.roles : [];
@@ -61,9 +44,6 @@ export function useRoles(userData) {
   };
 }
 
-// Minimal local re-implementation of moduleSlots.js's array-push pattern -
-// App.dev.js reads these to render whatever this module registers, without
-// importing mff-core's real moduleSlots.js.
 const dashboardTabs = [];
 const menuPages = [];
 export function registerDashboardTab(moduleId, entry) { dashboardTabs.push({ moduleId, ...entry }); }
@@ -71,10 +51,27 @@ export function registerMenuPage(moduleId, entry) { menuPages.push({ moduleId, .
 export function getDashboardTabs() { return dashboardTabs; }
 export function getMenuPages() { return menuPages; }
 
+const FIXTURE_ROLES = ['developer', 'administrator', 'facility_manager', 'facility_staff', 'user'];
+const FIXTURE_USERS = [
+  { id: 1, username: 'devuser', email: 'devuser@example.test', first_name: 'Dev', last_name: 'User', status: 'active', roles: ['developer'] },
+  { id: 2, username: 'admin1', email: 'admin1@example.test', first_name: 'Admin', last_name: 'One', status: 'active', roles: ['administrator'] },
+  { id: 3, username: 'staff1', email: 'staff1@example.test', first_name: 'Staff', last_name: 'One', status: 'active', roles: ['facility_staff'] }
+];
+export async function getAllRoles() { return FIXTURE_ROLES; }
+export async function getAllUsers({ page = 1, limit = 20, sortBy, sortDir, search } = {}) {
+  let items = FIXTURE_USERS;
+  if (search) {
+    const q = search.toLowerCase();
+    items = items.filter(u => u.username.includes(q) || u.email.includes(q));
+  }
+  return { success: true, items, total: items.length, page, pages: 1, limit };
+}
+
 const mockCoreApi = {
   api, apiGet, apiPost, apiPut, apiDelete,
   buildFileUrl, buildPublicAssetUrl,
   useAuth, useRoles,
-  registerDashboardTab, registerMenuPage
+  registerDashboardTab, registerMenuPage,
+  getAllRoles, getAllUsers
 };
 export default mockCoreApi;
