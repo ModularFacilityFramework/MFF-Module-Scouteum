@@ -6,9 +6,7 @@
 --
 -- Imported by mff-core's own moduleDatabaseProvisioner.js, against this
 -- module's own dedicated database (mff_module_<id>) created for it at
--- Install/Update time - see docs/coreApi.md's database section. For local
--- dev, dev/db/dev-setup.js imports this same file against a throwaway
--- <id>_dev database instead - a separate, non-interacting system.
+-- Install/Update time - see docs/coreApi.md's database section.
 
 CREATE TABLE IF NOT EXISTS example_things (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -16,11 +14,9 @@ CREATE TABLE IF NOT EXISTS example_things (
   owner_id BIGINT NOT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   KEY idx_owner_id (owner_id)
-  -- No FK to setup_users(id) here on purpose: this file also runs standalone
-  -- against dev/db/dev-setup.js's throwaway <id>_dev database, which has no
-  -- setup_users table at all. Add the FK back in when installing into a real
-  -- core database if you want it enforced there (core's own schema.sql
-  -- pattern shows the FK syntax to copy).
+  -- No FK to setup_users(id) here on purpose: this file is imported into this
+  -- module's own dedicated database (see above), which has no setup_users
+  -- table at all - that table lives in core's own database.
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Backs PageAccessTab.js / pageAccessRoutes.js: which roles can see which of
