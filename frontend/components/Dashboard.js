@@ -13,6 +13,7 @@
 // genuinely reusable pattern (gate this module's own tabs by role), not
 // template filler - keep it as new tabs get added.
 import React, { useEffect, useState } from 'react';
+import manifest from '../../module.manifest.json';
 import OverviewTab from './OverviewTab';
 import PageAccessTab from './PageAccessTab';
 
@@ -22,6 +23,12 @@ import PageAccessTab from './PageAccessTab';
 const TABS = [
   { key: 'overview', label: 'Overview', component: OverviewTab }
 ];
+
+// Every tab key a user could have saved as their selected tab. Passed to
+// usePageState as its `validate` list, so a saved value that is no longer a
+// real tab (a tab removed from this module later) silently becomes the
+// default instead of an error.
+const ALL_TAB_KEYS = [...TABS.map(t => t.key), 'page-access'];
 
 const tabBarStyle = {
   display: 'flex',
@@ -52,7 +59,7 @@ const contentPanelStyle = {
 const loadingStyle = { textAlign: 'center', padding: '20px' };
 
 function Dashboard({ coreApi }) {
-  const { api, useAuth, useRoles } = coreApi;
+  const { api, useAuth, useRoles, usePageState } = coreApi;
   const { userData } = useAuth();
   const { canManageUsers, roles: userRoles } = useRoles(userData);
 
@@ -60,7 +67,12 @@ function Dashboard({ coreApi }) {
   // (same as elsewhere in this module), everyone else only sees a tab once
   // one of their roles has been explicitly granted it there.
   const [access, setAccess] = useState(null);
-  const [activeTab, setActiveTab] = useState(null);
+  // The selected tab is remembered per user (survives leaving the page, a
+  // reload and a logout) - see "usePageState" in docs/MFF-Core_module-core-api.md.
+  // Key shape: <moduleId>.<page>.<what>. If the saved tab is no longer visible
+  // to this user (access revoked), currentTab below falls back to the first
+  // visible one without an error.
+  const [activeTab, setActiveTab] = usePageState(`${manifest.id}.dashboard.tab`, 'overview', ALL_TAB_KEYS);
 
   useEffect(() => {
     api.get('/example/page-access')
