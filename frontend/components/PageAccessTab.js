@@ -1,4 +1,28 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import manifest from '../../module.manifest.json';
+
+// Key shape: <moduleId>.<page>.<what>. Holds this tab's unsaved edits (the
+// "draft") per user, so leaving the tab or reloading doesn't lose them.
+const DRAFT_KEY = `${manifest.id}.page-access.draft`;
+
+// A saved draft is accepted only if it is a plain { pageKey: [role, ...] }
+// object; anything else silently falls back to "no draft".
+function isValidDraft(value) {
+  return value === null || (
+    typeof value === 'object' && !Array.isArray(value) &&
+    Object.values(value).every(roles => Array.isArray(roles) && roles.every(r => typeof r === 'string'))
+  );
+}
+
+// Drops pages and roles from a saved draft that no longer exist, so a stale
+// draft can never send a deleted role back to the server on Save.
+function sanitizeDraft(draft, pages, roles) {
+  const out = {};
+  pages.forEach(page => {
+    out[page.key] = (draft[page.key] || []).filter(role => roles.includes(role));
+  });
+  return out;
+}
 
 const wrapperStyle = { border: '1px solid #ddd', borderRadius: '4px', overflow: 'auto' };
 const tableStyle = { width: '100%', borderCollapse: 'collapse' };
@@ -12,12 +36,16 @@ const saveButtonStyle = { padding: '5px 10px', color: 'white', border: 'none', b
 const savedChipStyle = { display: 'inline-block', padding: '2px 6px', margin: '0 0 0 10px', borderRadius: '3px', fontSize: '11px', color: 'white', backgroundColor: '#28a745' };
 
 function PageAccessTab({ coreApi }) {
-  const { api, useAuth, useRoles } = coreApi;
+  const { api, useAuth, useRoles, usePageState } = coreApi;
   const { userData } = useAuth();
   const { canManageUsers } = useRoles(userData);
   const [pages, setPages] = useState([]);
   const [roles, setRoles] = useState([]);
-  const [access, setAccess] = useState({});
+  const [savedAccess, setSavedAccess] = useState({});
+  // The unsaved draft lives in page state (per user, survives leaving the tab,
+  // a reload and a logout); null means "no draft, show what the server has".
+  // Call resetDraft() once the draft is saved, so it isn't restored again.
+  const [draft, setDraft, resetDraft] = usePageState(DRAFT_KEY, null, isValidDraft);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -25,26 +53,31 @@ function PageAccessTab({ coreApi }) {
 
   useEffect(() => {
     api.get('/example/page-access')
-      .then(res => { setPages(res.data.pages); setRoles(res.data.roles); setAccess(res.data.access); })
+      .then(res => { setPages(res.data.pages); setRoles(res.data.roles); setSavedAccess(res.data.access); })
       .catch(err => setError(err.message))
       .finally(() => setLoading(false));
   }, [api]);
 
+  // What the grid shows and what Save sends: the draft when there is one
+  // (cleaned of pages/roles that no longer exist), else the saved config.
+  const access = useMemo(
+    () => (draft ? sanitizeDraft(draft, pages, roles) : savedAccess),
+    [draft, pages, roles, savedAccess]
+  );
+
   function toggleRole(pageKey, role) {
     if (!canManageUsers) return;
     setSaved(false);
-    setAccess(prev => {
-      const current = prev[pageKey] || [];
-      const next = current.includes(role) ? current.filter(r => r !== role) : [...current, role];
-      return { ...prev, [pageKey]: next };
-    });
+    const current = access[pageKey] || [];
+    const next = current.includes(role) ? current.filter(r => r !== role) : [...current, role];
+    setDraft({ ...access, [pageKey]: next });
   }
 
   function handleSave() {
     setSaving(true);
     setError('');
     api.put('/example/page-access', { access })
-      .then(() => setSaved(true))
+      .then(() => { setSavedAccess(access); resetDraft(); setSaved(true); })
       .catch(err => setError(err.message))
       .finally(() => setSaving(false));
   }
