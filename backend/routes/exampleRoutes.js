@@ -9,8 +9,9 @@ module.exports = function buildRouter(coreApi) {
 
   // GET /api/example/things - any authenticated user
   router.get('/things', coreApi.authenticateToken, async (req, res) => {
-    const conn = await coreApi.pool.getConnection();
+    let conn;
     try {
+      conn = await coreApi.pool.getConnection();
       const rows = await conn.query(
         'SELECT id, name, owner_id, created_at FROM example_things WHERE owner_id = ? ORDER BY created_at DESC',
         [req.user.id]
@@ -19,7 +20,7 @@ module.exports = function buildRouter(coreApi) {
     } catch (err) {
       res.status(500).json({ error: 'Failed to fetch things', message: err.message });
     } finally {
-      conn.release();
+      if (conn) conn.release();
     }
   });
 
@@ -28,8 +29,9 @@ module.exports = function buildRouter(coreApi) {
     const { name } = req.body;
     if (!name) return res.status(400).json({ error: 'name is required' });
 
-    const conn = await coreApi.pool.getConnection();
+    let conn;
     try {
+      conn = await coreApi.pool.getConnection();
       const result = await conn.query(
         'INSERT INTO example_things (name, owner_id) VALUES (?, ?)',
         [name, req.user.id]
@@ -40,7 +42,7 @@ module.exports = function buildRouter(coreApi) {
     } catch (err) {
       res.status(500).json({ error: 'Failed to create thing', message: err.message });
     } finally {
-      conn.release();
+      if (conn) conn.release();
     }
   });
 

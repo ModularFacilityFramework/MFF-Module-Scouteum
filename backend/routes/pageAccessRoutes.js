@@ -13,8 +13,9 @@ module.exports = function buildRouter(coreApi) {
   const router = express.Router();
 
   router.get('/page-access', coreApi.authenticateToken, async (req, res) => {
-    const conn = await coreApi.pool.getConnection();
+    let conn;
     try {
+      conn = await coreApi.pool.getConnection();
       const roles = await coreApi.listRoles();
       const rows = await conn.query('SELECT page_key, role FROM example_page_access');
       const access = {};
@@ -27,7 +28,7 @@ module.exports = function buildRouter(coreApi) {
     } catch (err) {
       res.status(500).json({ error: 'Failed to fetch page access', message: err.message });
     } finally {
-      conn.release();
+      if (conn) conn.release();
     }
   });
 
@@ -35,8 +36,9 @@ module.exports = function buildRouter(coreApi) {
     const { access } = req.body;
     if (!access || typeof access !== 'object') return res.status(400).json({ error: 'access object is required' });
 
-    const conn = await coreApi.pool.getConnection();
+    let conn;
     try {
+      conn = await coreApi.pool.getConnection();
       const validRoles = await coreApi.listRoles();
       await conn.beginTransaction();
       await conn.query('DELETE FROM example_page_access');
@@ -50,10 +52,10 @@ module.exports = function buildRouter(coreApi) {
       await conn.commit();
       res.json({ success: true });
     } catch (err) {
-      await conn.rollback();
+      if (conn) await conn.rollback();
       res.status(500).json({ error: 'Failed to update page access', message: err.message });
     } finally {
-      conn.release();
+      if (conn) conn.release();
     }
   });
 
