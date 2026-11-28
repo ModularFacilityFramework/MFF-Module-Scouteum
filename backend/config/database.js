@@ -1,35 +1,35 @@
-const fs = require('fs');
-const path = require('path');
-const dotenv = require('dotenv');
 const mariadb = require('mariadb');
 
-// Own database, own credentials - written once by mff-core's install/update
-// flow at ../../.env (this module's root, sibling to module.manifest.json).
-// dotenv.parse (not dotenv.config) is required here: mff-core's own backend
-// already calls dotenv.config() for its own .env at startup, which never
-// overwrites a key already in process.env - a second dotenv.config() call
-// for this module's .env would silently be a no-op if any variable name
-// collided with core's, handing this module core's own credentials instead
-// of its own. dotenv.parse() into a local object makes that structurally
-// impossible, which is also why these variables are named MODULE_DB_* and
-// not bare DB_* - never reuse core's exact names here, even by accident.
-const envPath = path.join(__dirname, '..', '..', '.env');
+// This module's own database, with its own credentials. mff-core provisions
+// both at Install/Update time and hands them to the module through
+// coreApi.getModuleConfig() (MODULE_<ID>_ prefix already stripped) - see
+// docs/MFF-Core_module-core-api.md. A module never reads an env file itself.
+//
+// coreApi only exists once core calls register(coreApi), so backend/index.js
+// builds the pool there; nothing is created when this file is required.
+const REQUIRED_KEYS = ['DB_HOST', 'DB_USER', 'DB_PASSWORD', 'DB_NAME'];
 
-// backend/index.js shadows coreApi.pool with this file's pool unconditionally
-// (see docs/MFF-Core_module-core-api.md). A real install always has envPath
-// by the time this loads (see docs/MFF-Core_module-database-provisioning.md).
-function loadEnv() {
-  if (fs.existsSync(envPath)) return dotenv.parse(fs.readFileSync(envPath));
-  return {};
+function createPool(config) {
+  const missing = REQUIRED_KEYS.filter(key => !config[key]);
+  if (missing.length > 0) {
+    const message = `Module database is not configured: missing ${missing.join(', ')} from coreApi.getModuleConfig()`;
+    console.error(message);
+    // No fallback of any kind (never core's own pool): every attempt to use
+    // the database fails with the reason instead.
+    return { getConnection: () => Promise.reject(new Error(message)) };
+  }
+
+  return mariadb.createPool({
+    host: config.DB_HOST,
+    // Core writes no port or connection limit, so both have defaults.
+    port: Number(config.DB_PORT) || 3306,
+    user: config.DB_USER,
+    password: config.DB_PASSWORD,
+    database: config.DB_NAME,
+    connectionLimit: Number(config.DB_CONNECTION_LIMIT) || 5,
+    bigIntAsNumber: true,
+    insertIdAsNumber: true
+  });
 }
-const env = loadEnv();
 
-module.exports = mariadb.createPool({
-  host: env.MODULE_DB_HOST || '127.0.0.1',
-  user: env.MODULE_DB_USER,
-  password: env.MODULE_DB_PASSWORD,
-  database: env.MODULE_DB_NAME,
-  connectionLimit: Number(env.MODULE_DB_CONNECTION_LIMIT) || 5,
-  bigIntAsNumber: true,
-  insertIdAsNumber: true
-});
+module.exports = { createPool };

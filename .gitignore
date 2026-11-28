@@ -1,6 +1,6 @@
 node_modules/
-# Written by mff-core's install/update flow at this module's own root - real
-# database credentials for a real installed clone.
+# A module has no .env (config comes from coreApi.getModuleConfig()); this only
+# stops a stray one from ever being committed.
 /.env
 *.log
 npm-debug.log*
