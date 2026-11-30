@@ -16,19 +16,19 @@
       "error",
       {
         "selector": "CallExpression[callee.property.name=/^(toLocaleDateString|toLocaleTimeString|toDateString|toTimeString|toUTCString)$/]",
-        "message": "Dates on screen are always day month year, never a browser/locale default. Use core's shared date formatter (see README, Dates)."
+        "message": "Dates on screen are always day month year, never a browser/locale default. Use coreApi.dates, e.g. formatDate / formatDateTime (see README, Dates)."
       },
       {
         "selector": "CallExpression[callee.property.name='toLocaleString'][callee.object.type='NewExpression'][callee.object.callee.name='Date']",
-        "message": "Dates on screen are always day month year, never a browser/locale default. Use core's shared date formatter (see README, Dates)."
+        "message": "Dates on screen are always day month year, never a browser/locale default. Use coreApi.dates.formatDateTime (see README, Dates)."
       },
       {
         "selector": "MemberExpression[object.name='Intl'][property.name='DateTimeFormat']",
-        "message": "Dates on screen are always day month year. Use core's shared date formatter, not your own (see README, Dates)."
+        "message": "Dates on screen are always day month year. Use coreApi.dates, not your own formatter (see README, Dates)."
       },
       {
         "selector": "JSXOpeningElement[name.name='input'] > JSXAttribute[name.name='type'] > Literal[value=/^(date|datetime-local|month|week)$/]",
-        "message": "Native date inputs follow the browser's locale. Use core's shared date picker (see README, Dates)."
+        "message": "Native date inputs follow the browser's locale. Use coreApi.ui.DateInput / DateTimeInput; core has no month or week box (see README, Dates)."
       }
     ]
   }
