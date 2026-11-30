@@ -44,6 +44,14 @@ Every page, tab and sub-tab must keep its state when the user leaves and comes b
 
 Every table, in every module, gets two sort buttons per data column (ascending and descending), natural order, and a sort choice saved per user. Use core's shared helpers, never your own: `coreApi.useSortedRows(rows, columns, { rememberAs: '<moduleId>.<page>.<table>', defaultSort })` and `<coreApi.ui.SortHeader table={table} column="name">`, then render `table.rows`. Give columns raw values (not formatted cell text), and call the hook before any early return. See "Sortable tables" in `docs/MFF-Core_module-core-api.md`; `frontend/components/PageAccessTab.js` is the template's example. Needs core v0.1.223 or later.
 
+## Dates
+
+Every date shown anywhere is **day month year**: `dd/MM/yyyy`, with time `dd/MM/yyyy HH:mm`, or `dd MMM yyyy`. This covers tables, forms, date pickers, tooltips, exports, e-mails and messages. Never year-first, never month-first, and never the browser or locale default. ISO is for storage and APIs only: never put a raw database or API date on screen.
+
+Use core's shared date formatter and date picker, never your own. Neither is in the `coreApi` contract yet (30/11/2026): if your module needs to show or pick a date, first check `docs/MFF-Core_module-core-api.md`, and ask `mff-core` if they are still not there. The template itself shows no dates.
+
+`npm run lint` rejects `toLocaleDateString()`, `toLocaleTimeString()`, `toDateString()`, `toTimeString()`, `toUTCString()`, `new Date(...).toLocaleString()`, `Intl.DateTimeFormat` and the native `date`, `datetime-local`, `month` and `week` inputs (they follow the browser's locale). Lint cannot see everything: a raw value such as `{row.created_at}`, an ISO string on screen, `toLocaleString()` on a date held in a variable, and backend text such as e-mails and exports still need checking by hand.
+
 ## Renaming this into a real module
 
 See `docs/MFF-Module-template_module-manifest.md`.
