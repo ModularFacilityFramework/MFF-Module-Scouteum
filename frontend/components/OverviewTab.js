@@ -9,7 +9,7 @@ import React, { useEffect, useState } from 'react';
 import styles from '../styles/OverviewTab.module.css';
 
 function OverviewTab({ coreApi }) {
-  const { api, useAuth, useRoles } = coreApi;
+  const { api, useAuth, useRoles, dates } = coreApi;
   const { userData } = useAuth();
   const { canManageUsers } = useRoles(userData);
   const [things, setThings] = useState([]);
@@ -34,7 +34,13 @@ function OverviewTab({ coreApi }) {
         <p className={styles.empty}>No things yet.</p>
       ) : (
         <ul>
-          {things.map(t => <li key={t.id}>{t.name}</li>)}
+          {things.map(t => {
+            // Every date on screen goes through core's formatter (day month
+            // year) - never the raw API value. coreApi.dates needs core
+            // v0.1.247 or later; an older core shows no date at all.
+            const added = dates ? dates.formatDate(t.created_at) : '';
+            return <li key={t.id}>{t.name}{added && ` (added ${added})`}</li>;
+          })}
         </ul>
       )}
     </div>
