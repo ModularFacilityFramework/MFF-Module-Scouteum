@@ -58,6 +58,20 @@ Use core's shared date formatter and date boxes (core v0.1.247 or later), never 
 
 `npm run lint` rejects `toLocaleDateString()`, `toLocaleTimeString()`, `toDateString()`, `toTimeString()`, `toUTCString()`, `new Date(...).toLocaleString()`, `Intl.DateTimeFormat` and the native `date`, `datetime-local`, `month` and `week` inputs (they follow the browser's locale). Lint cannot see everything: a raw value such as `{row.created_at}`, an ISO string on screen, `toLocaleString()` on a date held in a variable, and backend text such as e-mails and exports still need checking by hand.
 
+## Automatic reload after an update
+
+From core v0.1.266, open MFF pages reload themselves after a core or module update. A reload keeps only page state, so your module must hold it off while it would lose anything else:
+
+- chosen files not yet sent;
+- uploads or saves sent with the module's own `fetch` or `XMLHttpRequest`;
+- a live session, terminal or remote desktop;
+- an embedded application with unsaved work;
+- forms that are not in page state.
+
+Core already waits for changes and blob downloads sent through its API client, and for 30 seconds after typing. The template needs no hold: it saves through `coreApi.api` and keeps its unsaved draft in `usePageState`.
+
+Older cores lack the helpers, so test first (`typeof coreApi.holdReload === 'function'`). `coreApi.useHoldReload(active, reason)` is the hook and `coreApi.holdReload(reason)` returns `release()`; `reason` is shown to the person. `coreApi.onBeforeReload(async () => {})` runs before a reload and returns `unsubscribe`. See "Automatic reload after an update" in `docs/MFF-Core_module-core-api.md`.
+
 ## Renaming this into a real module
 
 See `docs/MFF-Module-template_module-manifest.md`.
