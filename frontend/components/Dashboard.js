@@ -3,10 +3,10 @@
 // core's own Dashboard content wrapper (registerDashboardTab case) or inside
 // the persistent shell (registerMenuPage case) - either way core already
 // applies the outer page padding/background, so this component starts
-// directly with its own sub-tab bar, no full-page wrapper of its own. See
-// docs/MFF-Core_module-ui-guide.md (sub-tab bar pattern) for where these style values
-// come from - they're not invented, they match core's own Setup tab
-// (Preferences/File Upload) exactly, so this stays visually native.
+// directly with its own sub-tab bar, no full-page wrapper of its own and no
+// page heading (the tab already names the page). Colours are core's CSS
+// variables only, never hex, so dark mode comes for free - see
+// docs/MFF-Core_module-ui-guide.md, "Theme and layout" and "Colours".
 //
 // Add a new tab here for every real page/section this module grows -
 // OverviewTab is this template's one example tab, PageAccessTab is a
@@ -30,31 +30,27 @@ const TABS = [
 // default instead of an error.
 const ALL_TAB_KEYS = [...TABS.map(t => t.key), 'page-access'];
 
+// Sub-tab bar, same rules as core's own tab row (ui-guide, "Recurring layout
+// patterns"). Core already pads the page by 8 px, so there is no padding or
+// card of our own around the content, only a small gap under the bar.
 const tabBarStyle = {
   display: 'flex',
-  borderBottom: '1px solid #dee2e6',
-  marginBottom: '20px',
-  backgroundColor: '#f8f9fa'
+  borderBottom: '1px solid var(--line)',
+  marginBottom: 'var(--page-padding)',
+  backgroundColor: 'var(--surface-alt)'
 };
 
 function tabStyle(isActive) {
   return {
-    padding: '10px 20px',
+    padding: '6px 14px',
     cursor: 'pointer',
-    backgroundColor: isActive ? '#ffffff' : 'transparent',
-    borderBottom: isActive ? '2px solid #007bff' : 'none',
-    fontWeight: isActive ? 'bold' : 'normal',
-    border: isActive ? '1px solid #dee2e6' : 'none',
+    backgroundColor: isActive ? 'var(--surface)' : 'transparent',
+    borderBottom: isActive ? '2px solid var(--brand)' : '2px solid transparent',
+    color: isActive ? 'var(--brand)' : 'var(--ink)',
+    fontWeight: isActive ? 600 : 'normal',
     fontSize: '13px'
   };
 }
-
-const contentPanelStyle = {
-  backgroundColor: '#ffffff',
-  padding: '20px',
-  border: '1px solid #dee2e6',
-  borderRadius: '0 0 4px 4px'
-};
 
 const loadingStyle = { textAlign: 'center', padding: '20px' };
 
@@ -104,9 +100,7 @@ function Dashboard({ coreApi }) {
           </div>
         ))}
       </div>
-      <div style={contentPanelStyle}>
-        <ActiveComponent coreApi={coreApi} />
-      </div>
+      <ActiveComponent coreApi={coreApi} />
     </div>
   );
 }
