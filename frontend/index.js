@@ -33,10 +33,11 @@ import manifest from '../module.manifest.json';
 //     viewers): no page padding, and Focus mode is on for the page.
 //   focus: true   - a normal page that benefits from the whole screen (Focus
 //     mode: the F key, Esc to leave).
-// This example module is a plain page, so it sets neither viewer nor focus.
+// Scouteum displays like Moorhen (user, 03/12/2026): its page sets viewer: true,
+// which also turns Focus mode on.
 // To use core's theme from JavaScript (canvas, charts) read coreApi.theme.color,
 // guarded with `coreApi.theme`; in styles use var(--brand) etc. See README, Theme and layout.
-const ICON = 'Ex';
+const ICON = 'Sc';
 
 export function register(coreApi) {
   coreApi.registerDashboardTab(manifest.id, {
@@ -52,6 +53,7 @@ export function register(coreApi) {
     label: manifest.label,
     icon: ICON,
     path: `/${manifest.id}`,
+    viewer: true,
     component: () => <Dashboard coreApi={coreApi} />
   });
 }
