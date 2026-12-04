@@ -47,6 +47,9 @@ const savedChipStyle = { display: 'inline-block', padding: '2px 6px', margin: '0
 function PageAccessTab({ coreApi }) {
   const { api, usePageState, useSortedRows } = coreApi;
   const { SortHeader } = coreApi.ui;
+  // Field tips from docs/help/scouteum/tips.md, "## page-access" (core >= 0.1.303);
+  // an older core has no HelpTip, so the plain label shows.
+  const HelpTip = coreApi.ui.HelpTip || (({ children }) => children || null);
   const [pages, setPages] = useState([]);
   const [roles, setRoles] = useState([]);
   const [savedAccess, setSavedAccess] = useState({});
@@ -117,9 +120,9 @@ function PageAccessTab({ coreApi }) {
         <table style={tableStyle}>
           <thead style={theadStyle}>
             <tr>
-              <SortHeader table={table} column="page" style={thStyle}>Page</SortHeader>
+              <SortHeader table={table} column="page" label="Page" style={thStyle}><HelpTip module={manifest.id} tab="page-access" tipKey="page">Page</HelpTip></SortHeader>
               {roles.map(role => (
-                <SortHeader key={role} table={table} column={roleColumn(role)} label={role} style={thStyle}>{role}</SortHeader>
+                <SortHeader key={role} table={table} column={roleColumn(role)} label={role} style={thStyle}><HelpTip module={manifest.id} tab="page-access" tipKey="role">{role}</HelpTip></SortHeader>
               ))}
             </tr>
           </thead>
@@ -140,6 +143,7 @@ function PageAccessTab({ coreApi }) {
       {canSave && (
         <div>
           <button style={saveButtonStyle} onClick={handleSave} disabled={saving}>{saving ? 'Saving...' : 'Save'}</button>
+          <HelpTip module={manifest.id} tab="page-access" tipKey="save" />
           {saved && <span style={savedChipStyle}>Saved</span>}
         </div>
       )}
