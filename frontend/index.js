@@ -35,7 +35,8 @@ import manifest from '../module.manifest.json';
 //     mode: the F key, Esc to leave).
 // Scouteum displays like Moorhen (user, 03/12/2026): viewer: true, focus: true.
 // With manifest parent "mx" (core >= 0.1.283) these entries show as sub-tabs
-// inside MX's page.
+// inside MX's page. Both entries share the label, so core >= 0.1.312 draws them
+// as one page; both carry the same flags so the merged page keeps them.
 // To use core's theme from JavaScript (canvas, charts) read coreApi.theme.color,
 // guarded with `coreApi.theme`; in styles use var(--brand) etc. See README, Theme and layout.
 const ICON = 'Sc';
@@ -45,6 +46,8 @@ export function register(coreApi) {
     key: manifest.id,
     label: manifest.label,
     icon: ICON,
+    viewer: true,
+    focus: true,
     component: () => <Dashboard coreApi={coreApi} />,
     position: 11 // placeholder - see comment above; real value depends on core's published numbers
   });
