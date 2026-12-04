@@ -1,7 +1,8 @@
 {
   "id": "scouteum",
   "label": "Scouteum",
-  "version": "0.1.34",
+  "parent": "mx",
+  "version": "0.1.35",
   "tablePrefix": "scouteum_",
   "mountPath": "/scouteum",
   "backendEntry": "backend/index.js",
