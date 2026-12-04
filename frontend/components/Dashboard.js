@@ -53,9 +53,13 @@ function tabStyle(isActive) {
 }
 
 const loadingStyle = { textAlign: 'center', padding: '20px' };
+const helpIconStyle = { marginLeft: 'auto', display: 'flex', alignItems: 'center', padding: '0 8px' };
 
 function Dashboard({ coreApi }) {
   const { api, useAuth, useRoles, usePageState } = coreApi;
+  // User help (core >= 0.1.303): a "?" for the open sub-tab, at its page in
+  // docs/help/scouteum/. An older core has no HelpIcon, so it draws nothing.
+  const HelpIcon = (coreApi.ui && coreApi.ui.HelpIcon) || (() => null);
   const { userData } = useAuth();
   const { canManageUsers, roles: userRoles } = useRoles(userData);
 
@@ -99,6 +103,9 @@ function Dashboard({ coreApi }) {
             {tab.label}
           </div>
         ))}
+        <div style={helpIconStyle}>
+          <HelpIcon module={manifest.id} page={currentTab.key} label={currentTab.label} />
+        </div>
       </div>
       <ActiveComponent coreApi={coreApi} />
     </div>
