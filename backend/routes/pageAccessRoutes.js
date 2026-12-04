@@ -28,7 +28,9 @@ module.exports = function buildRouter(coreApi) {
       }
       res.json({ pages: KNOWN_PAGES, roles, access });
     } catch (err) {
-      res.status(500).json({ error: 'Failed to fetch page access', message: err.message });
+      // The reason goes to the server log only, never to the browser.
+      console.error(`[scouteum] Failed to fetch page access:`, err);
+      res.status(500).json({ error: 'Failed to fetch page access' });
     } finally {
       if (conn) conn.release();
     }
@@ -58,8 +60,10 @@ module.exports = function buildRouter(coreApi) {
       await conn.commit();
       res.json({ success: true });
     } catch (err) {
-      if (conn) await conn.rollback();
-      res.status(500).json({ error: 'Failed to update page access', message: err.message });
+      if (conn) await conn.rollback().catch(() => {});
+      // The reason goes to the server log only, never to the browser.
+      console.error(`[scouteum] Failed to update page access:`, err);
+      res.status(500).json({ error: 'Failed to update page access' });
     } finally {
       if (conn) conn.release();
     }
