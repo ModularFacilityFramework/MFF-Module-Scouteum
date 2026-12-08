@@ -70,7 +70,7 @@ Use core's shared date formatter and date boxes (core v0.1.247 or later), never 
 
 ## Automatic reload after an update
 
-From core v0.1.266, open MFF pages reload themselves after a core or module update. A reload keeps only page state, so your module must hold it off while it would lose anything else:
+From core v0.1.266, open MFF pages reload themselves after a core or module update; from v0.1.342 silently, with no banner or button. A reload keeps only page state, so your module must hold it off while it would lose anything else, and release the hold as soon as it would not:
 
 - chosen files not yet sent;
 - uploads or saves sent with the module's own `fetch` or `XMLHttpRequest`;
@@ -78,9 +78,9 @@ From core v0.1.266, open MFF pages reload themselves after a core or module upda
 - an embedded application with unsaved work;
 - forms that are not in page state.
 
-Core already waits for changes and blob downloads sent through its API client, and for 30 seconds after typing. The template needs no hold: it saves through `coreApi.api` and keeps its unsaved draft in `usePageState`.
+Core already waits for changes and blob downloads sent through its API client, and for 30 seconds after typing. Scouteum needs no hold today: it saves through `coreApi.api` only.
 
-Older cores lack the helpers, so test first (`typeof coreApi.holdReload === 'function'`). `coreApi.useHoldReload(active, reason)` is the hook and `coreApi.holdReload(reason)` returns `release()`; `reason` is shown to the person. `coreApi.onBeforeReload(async () => {})` runs before a reload and returns `unsubscribe`. See "Automatic reload after an update" in `docs/MFF-Core_module-core-api.md`.
+Older cores lack the helpers, so test first (`typeof coreApi.holdReload === 'function'`). `coreApi.useHoldReload(active, reason)` is the hook and `coreApi.holdReload(reason)` returns `release()`; `reason` is no longer shown and nobody can override a hold: the page reloads once it ends. Show no "reload the page" message after an update. `coreApi.onBeforeReload(async () => {})` runs before a reload and returns `unsubscribe`. See "Automatic reload after an update" in `docs/MFF-Core_module-core-api.md`.
 
 ## Renaming this into a real module
 
