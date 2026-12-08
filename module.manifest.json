@@ -2,9 +2,17 @@
   "id": "scouteum",
   "label": "Scouteum",
   "parent": "mx",
-  "version": "0.1.41",
+  "version": "0.1.42",
   "tablePrefix": "scouteum_",
   "mountPath": "/scouteum",
   "backendEntry": "backend/index.js",
-  "frontendEntry": "frontend/index.js"
+  "frontendEntry": "frontend/index.js",
+  "accessLevels": true,
+  "pages": [
+    {
+      "key": "overview",
+      "label": "Overview",
+      "openByDefault": true
+    }
+  ]
 }
