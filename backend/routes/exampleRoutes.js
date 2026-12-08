@@ -8,8 +8,9 @@ module.exports = function buildRouter(coreApi) {
   const router = express.Router();
 
   // GET /api/scouteum/things - any authenticated user
-  // Page access is core's only (manifest "pages": overview). requirePage asks
-  // for read on GET and write on anything else.
+  // Page access is core's only (manifest "pages": overview, openByDefault =
+  // write for everyone with the module). Reading needs the page, adding needs
+  // write on it.
   router.get('/things', coreApi.authenticateToken, coreApi.requirePage('overview'), async (req, res) => {
     let conn;
     try {
@@ -29,7 +30,7 @@ module.exports = function buildRouter(coreApi) {
   });
 
   // POST /api/scouteum/things - staff-only example (checkRole gate)
-  router.post('/things', coreApi.authenticateToken, coreApi.requirePage('overview'), coreApi.checkRole(['developer', 'administrator']), async (req, res) => {
+  router.post('/things', coreApi.authenticateToken, coreApi.requirePage('overview', { level: 'write' }), coreApi.checkRole(['developer', 'administrator']), async (req, res) => {
     const { name } = req.body || {};
     if (typeof name !== 'string' || !name.trim()) return res.status(400).json({ error: 'name is required' });
     if (name.length > 255) return res.status(400).json({ error: 'name is too long (255 characters at most)' });
