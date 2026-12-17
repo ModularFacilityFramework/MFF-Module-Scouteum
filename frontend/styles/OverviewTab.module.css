@@ -1,8 +1,6 @@
-.container {
-  /* No padding or page heading here on purpose - core already pads the page
-     by 8 px, and the tab names the page. Colours are core's CSS variables
-     only (never hex), so dark mode works without any change. */
-}
+/* No padding or page heading here on purpose - core already pads the page
+   by 8 px, and the tab names the page. Colours are core's CSS variables
+   only (never hex), so dark mode works without any change. */
 
 .loading,
 .empty {

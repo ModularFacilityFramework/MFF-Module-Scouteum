@@ -24,7 +24,7 @@ function OverviewTab({ coreApi }) {
   if (error) return <div className={styles.error}>{error}</div>;
 
   return (
-    <div className={styles.container}>
+    <div>
       {things.length === 0 ? (
         <p className={styles.empty}>No things yet.</p>
       ) : (
