@@ -2,7 +2,7 @@
   "name": "mff-module-scouteum",
   "version": "0.1.0",
   "private": true,
-  "description": "MFF module scouteum: Scouteum pages inside the MX module, driven through Nucleo.",
+  "description": "MFF module scouteum: Scouteum pages, driven through Nucleo.",
   "engines": {
     "node": ">=20.0.0"
   },

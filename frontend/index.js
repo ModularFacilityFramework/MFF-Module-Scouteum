@@ -25,9 +25,7 @@ import manifest from '../module.manifest.json';
 //   focus: true   - a normal page that benefits from the whole screen (Focus
 //     mode: the F key, Esc to leave).
 // Scouteum displays like Moorhen (user, 03/12/2026): viewer: true, focus: true.
-// With manifest parent "mx" these entries show as sub-tabs
-// inside MX's page. Both entries share the label, so core draws them
-// as one page; both carry the same flags so the merged page keeps them.
+// Both entries share the label, so core draws them as one page; both carry the same flags so the merged page keeps them.
 // To use core's theme from JavaScript (canvas, charts) read coreApi.theme.color,
 // guarded with `coreApi.theme`; in styles use var(--brand) etc. See README, Theme and layout.
 const ICON = 'Sc';
