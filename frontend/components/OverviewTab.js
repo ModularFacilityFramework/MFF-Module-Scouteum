@@ -29,13 +29,10 @@ function OverviewTab({ coreApi }) {
         <p className={styles.empty}>No things yet.</p>
       ) : (
         <ul>
-          {things.map(t => {
-            // Every date on screen goes through core's formatter (day month
-            // year) - never the raw API value. coreApi.dates needs core
-            // v0.1.247 or later; an older core shows no date at all.
-            const added = dates ? dates.formatDate(t.created_at) : '';
-            return <li key={t.id}>{t.name}{added && ` (added ${added})`}</li>;
-          })}
+          {things.map(t => (
+            // Every date on screen goes through core's formatter (day month year).
+            <li key={t.id}>{t.name} (added {dates.formatDate(t.created_at)})</li>
+          ))}
         </ul>
       )}
     </div>

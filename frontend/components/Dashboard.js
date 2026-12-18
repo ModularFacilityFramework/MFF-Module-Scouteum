@@ -52,9 +52,8 @@ const helpIconStyle = { marginLeft: 'auto', display: 'flex', alignItems: 'center
 
 function Dashboard({ coreApi }) {
   const { usePageState } = coreApi;
-  // User help (core >= 0.1.303): a "?" for the open sub-tab, at its page in
-  // docs/help/scouteum/. An older core has no HelpIcon, so it draws nothing.
-  const HelpIcon = (coreApi.ui && coreApi.ui.HelpIcon) || (() => null);
+  // User help: a "?" for the open sub-tab, at its page in docs/help/scouteum/.
+  const { HelpIcon } = coreApi.ui;
   // The selected tab is remembered per user (survives leaving the page, a
   // reload and a logout) - see "usePageState" in docs/MFF-Core_module-core-api.md.
   // Key shape: <moduleId>.<page>.<what>. A saved tab that no longer exists
