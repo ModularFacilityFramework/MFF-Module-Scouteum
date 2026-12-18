@@ -7,11 +7,6 @@ async function build() {
   return null;
 }
 
-// Never lets a fault here stop the module; an older core has no daily report.
 module.exports = function registerDailyReport(coreApi) {
-  try {
-    if (coreApi.registerDailyReport) coreApi.registerDailyReport(build, { area: 'data' });
-  } catch (err) {
-    console.error('[scouteum] Daily report not registered:', err);
-  }
+  coreApi.registerDailyReport(build, { area: 'data' });
 };

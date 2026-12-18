@@ -17,8 +17,7 @@
 import Dashboard from './components/Dashboard';
 import manifest from '../module.manifest.json';
 
-// Layout options (core v0.1.275; an older core ignores them, so no feature test
-// is needed just to register):
+// Layout options (core v0.1.275):
 //   icon: one or two characters shown in the left menu (default: the first
 //     letter of the label). Set it on every registration.
 //   viewer: true  - for a full-screen viewer (Moorhen, CCP4i2, cryoSPARC, image
@@ -26,8 +25,8 @@ import manifest from '../module.manifest.json';
 //   focus: true   - a normal page that benefits from the whole screen (Focus
 //     mode: the F key, Esc to leave).
 // Scouteum displays like Moorhen (user, 03/12/2026): viewer: true, focus: true.
-// With manifest parent "mx" (core >= 0.1.283) these entries show as sub-tabs
-// inside MX's page. Both entries share the label, so core >= 0.1.312 draws them
+// With manifest parent "mx" these entries show as sub-tabs
+// inside MX's page. Both entries share the label, so core draws them
 // as one page; both carry the same flags so the merged page keeps them.
 // To use core's theme from JavaScript (canvas, charts) read coreApi.theme.color,
 // guarded with `coreApi.theme`; in styles use var(--brand) etc. See README, Theme and layout.

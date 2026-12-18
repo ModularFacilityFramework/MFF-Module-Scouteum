@@ -5,7 +5,6 @@
 // never a direct import of anything under mff-core's own src/core/ tree. See
 // docs/MFF-Core_module-core-api.md for the contract.
 import React, { useEffect, useState } from 'react';
-import styles from '../styles/OverviewTab.module.css';
 
 function OverviewTab({ coreApi }) {
   const { api, dates } = coreApi;
@@ -20,13 +19,13 @@ function OverviewTab({ coreApi }) {
       .finally(() => setLoading(false));
   }, [api]);
 
-  if (loading) return <div className={styles.loading}>Loading...</div>;
-  if (error) return <div className={styles.error}>{error}</div>;
+  if (loading) return <div className="mff-loading">Loading...</div>;
+  if (error) return <div className="mff-error">{error}</div>;
 
   return (
     <div>
       {things.length === 0 ? (
-        <p className={styles.empty}>No things yet.</p>
+        <p className="mff-empty">No things yet.</p>
       ) : (
         <ul>
           {things.map(t => (
